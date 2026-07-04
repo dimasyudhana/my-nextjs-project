@@ -1,0 +1,153 @@
+/* ============================================================
+   Pagination — Molecule Component
+   REQ 7.7:  Total halaman = Math.ceil(pagination.total / pagination.pageSize)
+   REQ 7.8:  URL format: {basePath}?page={n}
+   REQ 14.4: Render dalam <nav aria-label="Paginasi"> dengan link deskriptif
+   ============================================================ */
+
+.pagination {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* ---- Info text ("Menampilkan X-Y dari Z hasil") ---- */
+
+.info {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+/* ---- Page list ---- */
+
+.list {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+}
+
+/* ---- Shared page button / link base ---- */
+
+.pageButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;  /* 36px */
+  height: 2.25rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  color: var(--color-text-default);
+  background-color: transparent;
+  border: 1px solid transparent;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Anchor-specific hover (link pages) */
+a.pageButton:hover {
+  background-color: var(--color-bg-secondary);
+  border-color: var(--color-border);
+  color: var(--color-text-default);
+}
+
+a.pageButton:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+/* ---- Active (current page) ---- */
+
+.active {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
+  cursor: default;
+  font-weight: var(--font-weight-semibold);
+}
+
+/* ---- Disabled (prev on page 1 / next on last page) ---- */
+
+.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ---- Nav buttons (Prev / Next) ---- */
+
+.navButton {
+  gap: var(--space-1);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-default);
+}
+
+.navButton:hover {
+  background-color: var(--color-bg-secondary);
+  border-color: var(--color-border);
+}
+
+/* ---- Ellipsis ---- */
+
+.ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  cursor: default;
+  user-select: none;
+}
+
+/* ---- Screen-reader only text ---- */
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* ---- Responsive: stack info above list on small screens ---- */
+
+@media (max-width: 480px) {
+  .pageButton {
+    min-width: 2rem;
+    height: 2rem;
+    font-size: var(--font-size-xs);
+  }
+
+  .navButton {
+    padding: 0 var(--space-2);
+  }
+}

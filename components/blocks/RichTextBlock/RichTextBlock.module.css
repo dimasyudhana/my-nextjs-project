@@ -1,0 +1,31 @@
+.richText {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  line-height: 1.7;
+  color: var(--color-text);
+  margin-bottom: var(--space-6);
+}
+
+.richText p {
+  margin-bottom: var(--space-4);
+}
+
+.richText h1, .richText h2, .richText h3 {
+  color: var(--color-text);
+  font-weight: 700;
+  margin-top: var(--space-8);
+  margin-bottom: var(--space-4);
+}
+
+.richText h1 { font-size: var(--font-size-3xl); }
+.richText h2 { font-size: var(--font-size-2xl); }
+.richText h3 { font-size: var(--font-size-xl); }
+
+.richText a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.richText a:hover {
+  text-decoration: underline;
+}

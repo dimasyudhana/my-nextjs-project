@@ -1,0 +1,16 @@
+/* components/templates/CategoryTemplate/CategoryTemplate.module.css */
+
+/* Kategori wrapper mewarisi fleksibilitas tinggi dari base list template */
+.categoryWrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: var(--color-bg);
+}
+
+/* Penanda khusus jika ingin memberikan aksen visual berbeda pada judul halaman kategori */
+.categoryTitleAccent {
+  color: var(--color-primary);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}

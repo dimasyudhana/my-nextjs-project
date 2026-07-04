@@ -1,0 +1,37 @@
+/* components/templates/ArticleDetailTemplate/ArticleDetailTemplate.module.css */
+.layoutWrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+  flex-grow: 1;
+}
+
+.relatedSection {
+  max-width: 800px;
+  margin: var(--space-12) auto 0 auto;
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-8);
+}
+
+.relatedHeader {
+  margin-bottom: var(--space-6);
+}
+
+.relatedGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+}
+
+@media (min-width: 640px) {
+  .relatedGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

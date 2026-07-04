@@ -1,0 +1,124 @@
+/* ============================================================
+   AuthorBio — Molecule Component
+   REQ 7.5: nama author selalu dirender; avatar via StrapiImage
+            saat showAvatar={true} (default)
+   REQ 11.1: hanya CSS Modules — tidak ada Tailwind / inline styles
+             kecuali nilai dinamis
+   ============================================================ */
+
+/* ---- Root container ---- */
+
+.root {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* ---- Avatar wrapper — provides circular mask ---- */
+
+.avatarWrapper {
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  background-color: var(--color-bg-tertiary);
+  /* Width/height set per size variant below */
+}
+
+.avatar {
+  display: block;
+  object-fit: cover;
+  border-radius: var(--radius-full);
+}
+
+/* ---- Info (name + email) ---- */
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0; /* allow text truncation inside flex */
+}
+
+.name {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-default);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* font-size comes from size variant */
+}
+
+.email {
+  color: var(--color-text-muted);
+  text-decoration: none;
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color var(--transition-fast);
+}
+
+.email:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+/* ============================================================
+   Size Variants
+   sm : avatar 32px, small text
+   md : avatar 48px, medium text (default)
+   lg : avatar 64px, larger text
+   ============================================================ */
+
+/* ---- sm ---- */
+
+.sm {
+  gap: var(--space-2);
+}
+
+.sm .avatarWrapper {
+  width: 32px;
+  height: 32px;
+}
+
+.sm .name {
+  font-size: var(--font-size-sm);
+}
+
+.sm .email {
+  font-size: var(--font-size-xs);
+}
+
+/* ---- md (default) ---- */
+
+.md .avatarWrapper {
+  width: 48px;
+  height: 48px;
+}
+
+.md .name {
+  font-size: var(--font-size-base);
+}
+
+.md .email {
+  font-size: var(--font-size-sm);
+}
+
+/* ---- lg ---- */
+
+.lg {
+  gap: var(--space-4);
+}
+
+.lg .avatarWrapper {
+  width: 64px;
+  height: 64px;
+}
+
+.lg .name {
+  font-size: var(--font-size-lg);
+}
+
+.lg .email {
+  font-size: var(--font-size-sm);
+}

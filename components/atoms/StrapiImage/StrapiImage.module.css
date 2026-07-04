@@ -1,0 +1,26 @@
+/* ============================================================
+   StrapiImage — Atom Component
+   REQ 6.5, 6.6, 6.7: wrapper + image base styles
+   ============================================================ */
+
+/**
+ * Base class applied to every <Image> rendered by StrapiImage.
+ * object-fit: cover is a sensible default; consumers can override
+ * via the className prop or a parent container rule.
+ */
+.image {
+  object-fit: cover;
+  max-width: 100%;
+}
+
+/**
+ * Wrapper div used when fill={true}.
+ * Next.js requires a positioned ancestor for fill images.
+ * Consumers should override width/height/aspect-ratio via className
+ * or a parent container.
+ */
+.fillWrapper {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}

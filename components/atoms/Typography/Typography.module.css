@@ -1,0 +1,83 @@
+/* ============================================================
+   Typography — Atom Component
+   REQ 6.8: HTML tag sesuai prop `variant`
+   REQ 6.9: prop `as` mengoverride tag default dari `variant`
+   ============================================================ */
+
+.typography {
+  font-family: var(--font-sans);
+  margin: 0;
+}
+
+/* ---- Variant styles ---- */
+
+.h1 {
+  font-size: var(--font-size-4xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+.h2 {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+.h3 {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
+}
+
+.h4 {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
+}
+
+.body {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-normal);
+}
+
+/* variant "body-sm" — hyphen replaced with underscore for CSS Modules */
+.body_sm {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-normal);
+}
+
+.caption {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-normal);
+}
+
+.overline {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-normal);
+  letter-spacing: var(--letter-spacing-widest);
+  text-transform: uppercase;
+}
+
+/* ---- Color variants ---- */
+
+.default {
+  color: var(--color-text-default);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.primary {
+  color: var(--color-text-primary);
+}
+
+.danger {
+  color: var(--color-text-danger);
+}

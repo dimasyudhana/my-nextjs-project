@@ -1,0 +1,17 @@
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-border);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  
+  /* Reset default button styling */
+  border: none;
+  padding: 0;
+  display: block;
+}
+
+.activeDot {
+  background-color: var(--color-primary);
+}

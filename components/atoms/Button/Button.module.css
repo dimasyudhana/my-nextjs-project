@@ -1,0 +1,166 @@
+/* ============================================================
+   Button — CSS Module
+   Uses CSS Custom Properties from styles/variables.css
+   ============================================================ */
+
+/* ---- Base ---- */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  font-family: var(--font-sans);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-normal);
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    opacity var(--transition-fast);
+  /* Prevent text selection on rapid clicks */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+/* ---- Sizes ---- */
+.sm {
+  font-size: var(--font-size-sm);
+  padding: var(--space-1) var(--space-3);
+  min-height: 2rem; /* 32px */
+}
+
+.md {
+  font-size: var(--font-size-base);
+  padding: var(--space-2) var(--space-4);
+  min-height: 2.5rem; /* 40px */
+}
+
+.lg {
+  font-size: var(--font-size-lg);
+  padding: var(--space-3) var(--space-6);
+  min-height: 3rem; /* 48px */
+}
+
+/* ---- Variants ---- */
+
+/* Primary */
+.primary {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.primary:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+}
+
+.primary:active:not(:disabled) {
+  background-color: var(--color-primary-hover);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.1);
+}
+
+/* Secondary */
+.secondary {
+  background-color: transparent;
+  border-color: var(--color-secondary);
+  color: var(--color-secondary);
+}
+
+.secondary:hover:not(:disabled) {
+  background-color: var(--color-bg-tertiary);
+  border-color: var(--color-secondary-hover);
+  color: var(--color-secondary-hover);
+}
+
+.secondary:active:not(:disabled) {
+  background-color: var(--color-bg-secondary);
+}
+
+/* Ghost */
+.ghost {
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--color-text-primary);
+}
+
+.ghost:hover:not(:disabled) {
+  background-color: var(--color-primary-light);
+}
+
+.ghost:active:not(:disabled) {
+  background-color: var(--color-primary-light);
+  color: var(--color-primary-hover);
+}
+
+/* Danger */
+.danger {
+  background-color: var(--color-danger);
+  border-color: var(--color-danger);
+  color: #ffffff;
+}
+
+.danger:hover:not(:disabled) {
+  background-color: var(--color-danger-hover);
+  border-color: var(--color-danger-hover);
+}
+
+.danger:active:not(:disabled) {
+  background-color: var(--color-danger-hover);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.1);
+}
+
+/* ---- Disabled state (REQ 6.2) ---- */
+.disabled,
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ---- Loading state (REQ 6.3) ---- */
+.loading {
+  position: relative;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Visually hide children text while loading so the spinner has space */
+.childrenHidden {
+  visibility: hidden;
+}
+
+/* Spinner — absolutely centred over the button content */
+.spinner {
+  position: absolute;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: var(--radius-full);
+  animation: spin 0.6s linear infinite;
+  flex-shrink: 0;
+}
+
+/* Ensure the button is positioned for the absolute spinner */
+.loading {
+  position: relative;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

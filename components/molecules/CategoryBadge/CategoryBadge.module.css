@@ -1,0 +1,22 @@
+/* ============================================================
+   CategoryBadge — Molecule Component
+   REQ 7.6: merender nama kategori; saat asLink=true,
+   membungkus dengan <Link> ke /category/{slug}
+   ============================================================ */
+
+.link {
+  display: inline-flex;
+  text-decoration: none;
+  border-radius: var(--radius-full);
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+}
+
+.link:hover {
+  opacity: 0.85;
+  transform: translateY(-1px);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}

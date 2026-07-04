@@ -1,0 +1,60 @@
+/* ============================================================
+   Skeleton — Atom Component
+   REQ 6.10: placeholder dengan CSS animation pulse secara default
+   ============================================================ */
+
+/* ---- Base ---- */
+.skeleton {
+  display: block;
+  background-color: var(--color-bg-tertiary);
+}
+
+/* ---- Variant: text ---- */
+.text {
+  border-radius: var(--radius-sm);
+  height: 1em;
+}
+
+/* ---- Variant: rectangular ---- */
+.rectangular {
+  border-radius: var(--radius-md);
+}
+
+/* ---- Variant: circular ---- */
+.circular {
+  border-radius: var(--radius-full);
+}
+
+/* ---- Individual text line ---- */
+.line {
+  display: block;
+  background-color: var(--color-bg-tertiary);
+  border-radius: var(--radius-sm);
+  height: 1em;
+}
+
+.line + .line {
+  margin-top: var(--space-2);
+}
+
+/* ---- Last line in multi-line text — shorter for realism ---- */
+.lastLine {
+  width: 70%;
+}
+
+/* ---- Animation (REQ 6.10) ---- */
+.animate {
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 1;
+  }
+}
