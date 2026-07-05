@@ -15,20 +15,33 @@ export function getStrapiImageUrl(
   image: MediaFile | null | undefined,
   format?: keyof MediaFile['formats'],
 ): string {
-  if (!image) return '/images/placeholder.png';
-  
-  if (image === null) {
+  // Guard against null/undefined image
+  if (!image) {
     return '/images/placeholder.png'
   }
 
-  // Resolve which relative path to use.
-  let relativePath: string = image.url
+  // Guard against missing url property
+  if (typeof image !== 'object' || !('url' in image)) {
+    console.warn('[getStrapiImageUrl] Invalid image object:', image)
+    return '/images/placeholder.png'
+  }
 
-  if (format !== undefined) {
-    const fmt = image.formats[format]
-    if (fmt !== undefined) {
+  // Resolve which relative path to use
+  const imageData = image as unknown as Record<string, unknown>
+  let relativePath: string | undefined = String(imageData.url)
+
+  if (format !== undefined && imageData.formats) {
+    const formats = imageData.formats as unknown as Record<string, { url?: string }>
+    const fmt = formats[format]
+    if (fmt && typeof fmt === 'object' && 'url' in fmt && typeof fmt.url === 'string') {
       relativePath = fmt.url
     }
+  }
+
+  // Guard against undefined relativePath
+  if (!relativePath || typeof relativePath !== 'string' || relativePath.length === 0) {
+    console.warn('[getStrapiImageUrl] Missing or invalid url in image:', image)
+    return '/images/placeholder.png'
   }
 
   // Strip leading slash from relativePath so we can join cleanly.

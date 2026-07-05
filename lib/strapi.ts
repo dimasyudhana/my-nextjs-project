@@ -7,6 +7,7 @@ import type {
   Category,
   GetArticlesParams,
   StrapiResponse,
+  StrapiMeta,
 } from '@/types/strapi'
 
 // ---- Environment check (Requirement 1.1, 1.2) ----
@@ -24,6 +25,58 @@ export function normalizeData<T>(item: { id: number; attributes: T }): T & { id:
     id: item.id,
     ...item.attributes,
   };
+}
+
+/**
+ * Recursively normalize nested Strapi data structures.
+ * Handles:
+ * - { data: { id, attributes } } → { id, ...attributes }
+ * - { data: [{ id, attributes }, ...] } → [{ id, ...attributes }, ...]
+ * - { data: null } → null
+ */
+function normalizeNestedData(value: unknown): unknown {
+  // Handle { data: ... } wrapper
+  if (value && typeof value === 'object' && 'data' in value) {
+    const dataValue = (value as Record<string, unknown>).data;
+    
+    // Handle { data: null }
+    if (dataValue === null) {
+      return null;
+    }
+    
+    // Handle { data: [...] } - array of items
+    if (Array.isArray(dataValue)) {
+      return dataValue.map(item => normalizeNestedData(item));
+    }
+    
+    // Handle { data: { id, attributes } } - single item
+    if (dataValue && typeof dataValue === 'object' && 'id' in dataValue && 'attributes' in dataValue) {
+      const item = dataValue as { id: number; attributes: Record<string, unknown> };
+      const normalized = normalizeData(item);
+      // Recursively normalize nested properties
+      Object.keys(normalized).forEach(key => {
+        (normalized as Record<string, unknown>)[key] = normalizeNestedData((normalized as Record<string, unknown>)[key]);
+      });
+      return normalized;
+    }
+    
+    // If data is just a value, recursively normalize it
+    return normalizeNestedData(dataValue);
+  }
+  
+  // Handle direct { id, attributes } structure
+  if (value && typeof value === 'object' && 'id' in value && 'attributes' in value && !('data' in value)) {
+    const item = value as { id: number; attributes: Record<string, unknown> };
+    const normalized = normalizeData(item);
+    // Recursively normalize nested properties
+    Object.keys(normalized).forEach(key => {
+      (normalized as Record<string, unknown>)[key] = normalizeNestedData((normalized as Record<string, unknown>)[key]);
+    });
+    return normalized;
+  }
+  
+  // Return value as-is for primitives and other objects
+  return value;
 }
 
 // ---- URL helper (Requirement 1.1) ----
@@ -54,6 +107,7 @@ const ARTICLE_POPULATE = [
 
 /**
  * Mengambil daftar artikel dari Strapi dengan parameter pagination, filter kategori, dan search.
+ * Menormalisasi data sehingga id dan attributes digabung menjadi satu object.
  */
 export async function getArticles(
   params?: GetArticlesParams
@@ -87,7 +141,15 @@ export async function getArticles(
     throw new Error(`Failed to fetch articles: ${res.status} ${res.statusText}`)
   }
 
-  return res.json() as Promise<StrapiResponse<Article[]>>
+  const rawJson: { data: Array<{ id: number; attributes: Record<string, unknown> }>; meta: StrapiMeta } = await res.json()
+  
+  // Normalisasi data recursively: gabung id dengan attributes dan handle nested structures
+  const normalizedData: Article[] = (rawJson.data || []).map(item => normalizeNestedData(item) as unknown as Article)
+  
+  return {
+    data: normalizedData,
+    meta: rawJson.meta,
+  }
 }
 
 // ---- getArticleBySlug (Requirements 2.4, 2.5) ----
@@ -95,6 +157,7 @@ export async function getArticles(
 /**
  * Mengambil satu artikel berdasarkan slug via endpoint custom Strapi.
  * Mengembalikan null jika tidak ditemukan (404) atau artikel berstatus draft.
+ * Menormalisasi data sehingga id dan attributes digabung.
  */
 export async function getArticleBySlug(slug: string): Promise<Article | null> {
   const url = `${getStrapiUrl('/api/articles')}?filters[slug][$eq]=${encodeURIComponent(slug)}&${ARTICLE_POPULATE}`;
@@ -109,17 +172,21 @@ export async function getArticleBySlug(slug: string): Promise<Article | null> {
     )
   }
 
-  // 1. Ubah tipe menjadi StrapiResponse<Article[]> (karena hasil filter adalah array)
-  const json = await res.json() as StrapiResponse<Article[]>;
+  const rawJson = await res.json();
+  const articles = rawJson.data || []
 
-  // 2. Ambil elemen pertama dari array jika ada, jika tidak kembalikan null
-  return json.data && json.data.length > 0 ? json.data[0] : null;
+  if (!articles || articles.length === 0) {
+    return null;
+  }
+  
+  return normalizeNestedData(articles[0]) as unknown as Article;
 }
 
 // ---- getCategories (Requirement 2.6) ----
 
 /**
  * Mengambil semua kategori yang tersedia.
+ * Menormalisasi data sehingga id dan attributes digabung.
  */
 export async function getCategories(): Promise<StrapiResponse<Category[]>> {
   const url = getStrapiUrl('/api/categories')
@@ -132,7 +199,15 @@ export async function getCategories(): Promise<StrapiResponse<Category[]>> {
     )
   }
 
-  return res.json() as Promise<StrapiResponse<Category[]>>
+  const rawJson: { data: Array<{ id: number; attributes: Record<string, unknown> }>; meta: StrapiMeta } = await res.json()
+  
+  // Normalisasi data recursively: gabung id dengan attributes dan handle nested structures
+  const normalizedData: Category[] = (rawJson.data || []).map(item => normalizeNestedData(item) as unknown as Category)
+  
+  return {
+    data: normalizedData,
+    meta: rawJson.meta,
+  }
 }
 
 // ---- getCategoryBySlug ----
@@ -140,6 +215,7 @@ export async function getCategories(): Promise<StrapiResponse<Category[]>> {
 /**
  * Mengambil satu kategori berdasarkan slug.
  * Mengembalikan null jika tidak ditemukan.
+ * Menormalisasi data sebelum mengembalikan.
  */
 export async function getCategoryBySlug(slug: string): Promise<Category | null> {
   const searchParams = new URLSearchParams()
@@ -155,20 +231,21 @@ export async function getCategoryBySlug(slug: string): Promise<Category | null> 
     )
   }
 
-  const json = await res.json() as StrapiResponse<Category[]>
-  const categories = json.data
+  const rawJson = await res.json()
+  const categories = rawJson.data || []
 
   if (!categories || categories.length === 0) {
     return null
   }
 
-  return categories[0]
+  return normalizeNestedData(categories[0]) as unknown as Category
 }
 
 // ---- getAuthors ----
 
 /**
  * Mengambil semua author yang tersedia.
+ * Menormalisasi data sehingga id dan attributes digabung.
  */
 export async function getAuthors(): Promise<StrapiResponse<Author[]>> {
   const url = `${getStrapiUrl('/api/authors')}?populate[avatar]=true`
@@ -181,7 +258,15 @@ export async function getAuthors(): Promise<StrapiResponse<Author[]>> {
     )
   }
 
-  return res.json() as Promise<StrapiResponse<Author[]>>
+  const rawJson: { data: Array<{ id: number; attributes: Record<string, unknown> }>; meta: StrapiMeta } = await res.json()
+  
+  // Normalisasi data recursively: gabung id dengan attributes dan handle nested structures
+  const normalizedData: Author[] = (rawJson.data || []).map(item => normalizeNestedData(item) as unknown as Author)
+  
+  return {
+    data: normalizedData,
+    meta: rawJson.meta,
+  }
 }
 
 // ---- searchArticles (Requirement 2.7) ----

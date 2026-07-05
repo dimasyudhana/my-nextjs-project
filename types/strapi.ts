@@ -1,6 +1,15 @@
 // types/strapi.ts
 // TypeScript interfaces for Strapi CMS REST API responses
 
+// ---- Helper type untuk relasi Strapi (data wrapper) ----
+export interface StrapiDataWrapper<T> {
+  data: T | null
+}
+
+export interface StrapiDataArrayWrapper<T> {
+  data: T[]
+}
+
 // ---- Generic Response Wrapper ----
 
 export interface StrapiResponse<T> {
@@ -60,6 +69,9 @@ export interface MediaFile {
 
 // ---- Author ----
 
+/**
+ * Normalized Author (setelah melewati normalizeData)
+ */
 export interface Author {
   id: number
   documentId: string
@@ -70,8 +82,26 @@ export interface Author {
   updatedAt: string
 }
 
+/**
+ * Raw Author dari Strapi API (format sebelum normalisasi)
+ */
+export interface RawStrapiAuthor {
+  id: number
+  attributes: {
+    documentId: string
+    name: string
+    email: string
+    avatar: StrapiDataWrapper<{ id: number; attributes: Omit<MediaFile, 'id'> }>
+    createdAt: string
+    updatedAt: string
+  }
+}
+
 // ---- Category ----
 
+/**
+ * Normalized Category (setelah melewati normalizeData)
+ */
 export interface Category {
   id: number
   documentId: string
@@ -82,8 +112,26 @@ export interface Category {
   updatedAt: string
 }
 
+/**
+ * Raw Category dari Strapi API (format sebelum normalisasi)
+ */
+export interface RawStrapiCategory {
+  id: number
+  attributes: {
+    documentId: string
+    name: string
+    slug: string
+    description: string | null
+    createdAt: string
+    updatedAt: string
+  }
+}
+
 // ---- Blocks (Dynamic Zone) ----
 
+/**
+ * Normalized Block types (setelah melewati normalizeData pada parent)
+ */
 export interface RichTextBlock {
   __component: 'shared.rich-text'
   id: number
@@ -111,8 +159,30 @@ export interface SliderBlock {
 
 export type Block = RichTextBlock | MediaBlock | QuoteBlock | SliderBlock
 
+/**
+ * Raw Block types dari Strapi API (sebelum normalisasi)
+ * File/files dalam blocks bisa berupa { data: {...} } atau array dengan struktur Strapi
+ */
+export interface RawStrapiMediaBlock {
+  __component: 'shared.media'
+  id: number
+  file: StrapiDataWrapper<{ id: number; attributes: Omit<MediaFile, 'id'> }>
+}
+
+export interface RawStrapiSliderBlock {
+  __component: 'shared.slider'
+  id: number
+  files: StrapiDataArrayWrapper<{ id: number; attributes: Omit<MediaFile, 'id'> }>
+}
+
+export type RawStrapiBlock = RichTextBlock | RawStrapiMediaBlock | QuoteBlock | RawStrapiSliderBlock
+
 // ---- Article ----
 
+/**
+ * Normalized Article (setelah melewati normalizeData)
+ * Digunakan setelah api.ts functions normalisasi data
+ */
 export interface Article {
   id: number
   documentId: string
@@ -126,6 +196,27 @@ export interface Article {
   publishedAt: string | null // null = draft, ISO string = published
   createdAt: string
   updatedAt: string
+}
+
+/**
+ * Raw Article dari Strapi API (format sebelum normalisasi)
+ * Relasi (author, category, cover, blocks) memiliki struktur { data: ... }
+ */
+export interface RawStrapiArticle {
+  id: number
+  attributes: {
+    documentId: string
+    title: string
+    description: string | null
+    slug: string
+    cover: StrapiDataWrapper<{ id: number; attributes: Omit<MediaFile, 'id'> }>
+    author: StrapiDataWrapper<{ id: number; attributes: Omit<Author, 'id'> }>
+    category: StrapiDataWrapper<{ id: number; attributes: Omit<Category, 'id'> }>
+    blocks: RawStrapiBlock[]
+    publishedAt: string | null
+    createdAt: string
+    updatedAt: string
+  }
 }
 
 // ---- API Params ----

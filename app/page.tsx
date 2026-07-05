@@ -7,18 +7,23 @@ export const revalidate = 60;
 
 export default async function HomePage() {
   // Ambil data secara paralel di server side
-  const [featuredRes, recentRes, categoriesRes] = await Promise.all([
-    getArticles({ page: 1, pageSize: 4 }), // Mengambil artikel untuk Hero & Sidebar Popular
-    getArticles({ page: 1, pageSize: 6 }), // Mengambil artikel terbaru
+  const [articlesRes, categoriesRes] = await Promise.all([
+    // Fetch lebih banyak articles untuk mendukung Hero, Carousel, dan Search
+    getArticles({ page: 1, pageSize: 20 }),
     getCategories(),
   ]);
 
+  const allArticles = articlesRes.data ?? [];
+  const featuredArticles = allArticles.slice(0, 7); // 1 untuk hero + 6 untuk carousel
+  const recentArticles = allArticles.slice(0, 6); // Untuk search & filter
+
   return (
     <HomeTemplate
-      featuredArticles={featuredRes.data ?? []}
-      recentArticles={recentRes.data ?? []}
+      featuredArticles={featuredArticles}
+      recentArticles={recentArticles}
       categories={categoriesRes.data ?? []}
-      pagination={recentRes.meta?.pagination}
+      pagination={articlesRes.meta?.pagination}
+      useModernLayout={true}
     />
   );
 }
